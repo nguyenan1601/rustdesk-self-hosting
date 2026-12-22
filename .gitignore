@@ -1,0 +1,26 @@
+# Secrets & runtime configs
+.env
+*.env
+!*.env.example
+
+# Server keys & runtime data
+data/
+server-docker/data/
+id_ed25519
+id_ed25519.pub
+*.sqlite
+*.sqlite3
+*.db
+
+# Backups & downloaded installers
+*.tar.gz
+*.zip
+*.exe
+*.msi
+*.apk
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.bak

@@ -1,0 +1,46 @@
+services:
+  hbbs:
+    container_name: rustdesk-hbbs
+    image: rustdesk/rustdesk-server:latest
+    command: hbbs -k _
+    volumes:
+      - ./data/server:/root
+    network_mode: host
+    depends_on:
+      - hbbr
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+
+  hbbr:
+    container_name: rustdesk-hbbr
+    image: rustdesk/rustdesk-server:latest
+    command: hbbr -k _
+    volumes:
+      - ./data/server:/root
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+
+  rustdesk-api:
+    container_name: rustdesk-api
+    image: ghcr.io/lejianwen/rustdesk-api:latest
+    network_mode: host
+    depends_on:
+      - hbbs
+    restart: unless-stopped
+    volumes:
+      - ./data/api:/app/data
+      - ./data/server:/rustdesk-keys:ro
+    environment:
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+      - RUSTDESK_API_LANG=${RUSTDESK_API_LANG:-en}
+      - RUSTDESK_API_GIN_MODE=release
+      - RUSTDESK_API_GIN_API_ADDR=0.0.0.0:21114
+      - RUSTDESK_API_APP_REGISTER=false
+      - RUSTDESK_API_APP_WEB_CLIENT=${RUSTDESK_API_APP_WEB_CLIENT:-0}
+      - RUSTDESK_API_RUSTDESK_ID_SERVER=${SERVER_IP}:21116
+      - RUSTDESK_API_RUSTDESK_RELAY_SERVER=${SERVER_IP}:21117
+      - RUSTDESK_API_RUSTDESK_API_SERVER=http://${SERVER_IP}:21114
+      - RUSTDESK_API_RUSTDESK_KEY_FILE=/rustdesk-keys/id_ed25519.pub

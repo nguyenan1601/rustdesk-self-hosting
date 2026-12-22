@@ -1,0 +1,19 @@
+[Unit]
+Description=RustDesk ID/Rendezvous Server (hbbs)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rustdesk
+Group=rustdesk
+WorkingDirectory=/var/lib/rustdesk-server
+# -k _ enforces encrypted connections and rejects clients without the matching public key.
+# If hbbr runs on a different IP/port or you use legacy clients, add: -r <SERVER_LAN_IP>:21117
+ExecStart=/opt/rustdesk/hbbs -k _
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
